@@ -11,6 +11,8 @@ type RecordData = {
   gradeStatus?: string;
   status?: string;
   message?: string;
+  code?: number | null;
+  codeLabel?: string | null;
   state?: string;
   tags?: string[];
   points?: number;
@@ -69,6 +71,11 @@ export default function BehaviorRecordPage({
             key={record._id}
             className="rounded-xl bg-white p-6 shadow-sm border-l-8 border-purple-600"
           >
+            {record.code != null && (
+              <span className="inline-block mb-2 rounded-md bg-purple-100 px-2 py-0.5 text-sm font-semibold text-purple-800">
+                #{record.code} {record.codeLabel}
+              </span>
+            )}
             <h2 className="text-xl font-medium">{record.message}</h2>
             <p className="text-gray-500">
               {record.createdAt || record.created_at
@@ -78,7 +85,7 @@ export default function BehaviorRecordPage({
                 : ""}
             </p>
             <p className="mt-3">
-              {record.state} ? {record.points ?? 0} points
+              {record.state} · {record.points ?? 0} points
             </p>
             <p>{record.tags?.join(", ")}</p>
           </article>
