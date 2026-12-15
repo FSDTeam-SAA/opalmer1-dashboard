@@ -21,6 +21,7 @@ export type ClassRecord = {
   subject: string;
   section?: string;
   schedule?: string;
+  period?: number | null;
   created_at?: string;
 };
 

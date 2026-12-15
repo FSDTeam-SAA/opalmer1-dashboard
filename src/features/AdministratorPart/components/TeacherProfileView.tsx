@@ -102,6 +102,7 @@ function ClassesGrid({ teacherId }: { teacherId: string }) {
                 <p className="text-[12px] text-[#888]">
                   Grade {String(cls.grade)}
                   {cls.section ? ` · Section ${cls.section}` : ""}
+                  {cls.period ? ` · Period ${cls.period}` : ""}
                 </p>
               </div>
             </div>
