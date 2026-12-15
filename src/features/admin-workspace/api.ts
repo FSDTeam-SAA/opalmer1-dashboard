@@ -13,6 +13,7 @@ export type WorkspaceClass = {
   subject: string;
   grade: number;
   section?: string;
+  period?: number | null;
   teacherId?: Person & { schoolId?: { name?: string; schoolName?: string } };
 };
 export type Roster = {
@@ -177,7 +178,7 @@ export function localDay() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 export function classLabel(row: WorkspaceClass) {
-  return `Grade ${row.grade} · ${row.subject}${row.section ? ` · ${row.section}` : ""} · ${row.teacherId?.username || "Teacher unavailable"}`;
+  return `Grade ${row.grade} · ${row.subject}${row.section ? ` · ${row.section}` : ""}${row.period ? ` · Period ${row.period}` : ""} · ${row.teacherId?.username || "Teacher unavailable"}`;
 }
 export const fieldClass =
   "w-full min-w-0 rounded-xl border border-[#e4e2ea] bg-[#f7f7fa] px-4 py-3 text-sm text-gray-800 outline-none placeholder:text-gray-400 focus:border-[#871dad] focus:ring-2 focus:ring-purple-100 disabled:opacity-60";
