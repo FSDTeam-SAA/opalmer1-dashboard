@@ -2,7 +2,7 @@
 
 import Image from "@/components/ui/data-image";
 import Link from "next/link";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { matchesSubject } from "../api/subjectScope";
 import PageHeader from "@/components/sheard/PageHeader";
 import { useAnalysis } from "../hooks/useAnalysis";
@@ -75,10 +75,9 @@ function ProgressChart({ data }: { data: AnalysisData }) {
             <span className="h-2 w-2 rounded-full bg-[#e64540]" />
             Absent: {data.summary.absent}
           </div>
-          <button className="flex items-center gap-1 rounded-[30px] border border-[#871dad] px-3 py-1 text-[12px] text-[#871dad]">
+          <span className="flex items-center gap-1 rounded-[30px] border border-[#871dad] px-3 py-1 text-[12px] text-[#871dad]">
             {data.filter}
-            <ChevronDown size={14} />
-          </button>
+          </span>
         </div>
       </div>
 

@@ -17,8 +17,17 @@ describe("school CSV upload", () => {
     ]);
   });
 
+  it("accepts mixed-case, spaced headers and skips empty trailing rows", () => {
+    expect(
+      parseSchoolCsv(
+        "\uFEFF School Name , Postal Code,Established Year\r\nA,1000,1999\r\n,,\r\n,,\r\n",
+      ),
+    ).toEqual([{ name: "A", postalCode: "1000", establishedYear: 1999 }]);
+  });
+
   it.each([
     ["code\nABC", "name"],
+    ["name,foo\nA,B", "unknown column(s) foo"],
     ["name,name\nA,B", "duplicate column"],
     ["name,code\n,ABC", "Row 2"],
     ["name\nA\na", "Duplicate school name"],

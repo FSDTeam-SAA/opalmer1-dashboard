@@ -13,8 +13,8 @@ export default function CsvTemplateExample({
     <section className="min-w-0 space-y-2 text-sm">
       <h3 className="font-semibold">Example CSV format</h3>
       <p className="text-muted-foreground">
-        Keep the column names exactly as shown in the first row. Add one record
-        per row below it. This is sample data; replace it with your own. Columns
+        Use the column names shown in the first row (upper/lower case and
+        spaces don&apos;t matter). Add one record per row below it. This is sample data; replace it with your own. Columns
         marked * are required. Optional values can be left blank.
       </p>
       <div

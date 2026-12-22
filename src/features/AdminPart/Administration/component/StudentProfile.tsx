@@ -138,7 +138,18 @@ export default function StudentProfile({
               </p>
               <p className="mt-1 text-[20px] text-[#666]">{"*******"}</p>
             </div>
-            <button className="cursor-pointer text-[#871dad] hover:text-[#751a99] transition-colors">
+            <button
+              type="button"
+              onClick={() => {
+                if (student.Id)
+                  void navigator.clipboard
+                    ?.writeText(student.Id)
+                    .catch(() => undefined);
+              }}
+              aria-label="Copy student ID"
+              title="Copy student ID"
+              className="cursor-pointer text-[#871dad] hover:text-[#751a99] transition-colors"
+            >
               <Copy size={32} />
             </button>
           </div>

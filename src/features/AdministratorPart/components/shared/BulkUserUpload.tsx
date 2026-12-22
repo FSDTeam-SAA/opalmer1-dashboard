@@ -116,8 +116,11 @@ export default function BulkUserUpload({
           </DialogTitle>
           <DialogDescription>
             Upload a CSV with up to 500 users. Name, ID and password are
-            required. Other columns are optional. Accounts are added to your
-            assigned school.
+            required. Other columns are optional and extra columns are
+            ignored. Accounts are added to your assigned school. You can export
+            the CSV from Google Sheets (File → Download → CSV); headers such as
+            &quot;Name&quot;, &quot;Student ID&quot; or &quot;Password&quot;
+            are also accepted.
           </DialogDescription>
         </DialogHeader>
         <button
@@ -153,8 +156,9 @@ export default function BulkUserUpload({
         />
         {type !== "parent" && (
           <p className="text-sm text-muted-foreground">
-            gradeLevel: use a number from 1 to 12 (for example, 6, not 6th).
-            age: use a number from 1 to 120. gender: use male, female or other.
+            gradeLevel: a number from 1 to 12 (6, 6th or Grade 6 all work).
+            age: a number from 1 to 120. gender: male, female or other (any
+            capitalisation).
           </p>
         )}
         <label className="space-y-2 text-sm">
