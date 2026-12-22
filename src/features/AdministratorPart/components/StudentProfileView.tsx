@@ -1,11 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import Image from "@/components/ui/data-image";
-import { Copy, Clock3 } from "lucide-react";
+import { Copy, Check, Clock3 } from "lucide-react";
 
-import { useStudentDetails } from "../hooks/useStudents";
+import {
+  useStudentDetails,
+  useToggleStudentState,
+  useUpdateStudent,
+} from "../hooks/useStudents";
 import PageHeader from "@/components/sheard/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import EditUserModal from "./shared/EditUserModal";
+import { ToggleSwitch } from "./shared/ToggleSwitch";
+
+function describeError(err: unknown): string {
+  if (typeof err === "object" && err !== null) {
+    const maybe = err as {
+      response?: { data?: { message?: string } };
+      message?: string;
+    };
+    return (
+      maybe.response?.data?.message ?? maybe.message ?? "Something went wrong"
+    );
+  }
+  return "Something went wrong";
+}
 
 type SubjectItem = {
   classId: string;
@@ -91,10 +111,6 @@ function SubjectCard({ item }: { item: SubjectItem }) {
             <p className="text-xs text-gray-400">{item.date || "N/A"}</p>
           </div>
         </div>
-
-        <button className="rounded-md bg-[#9C27D8] px-4 py-2 text-sm font-medium text-white transition hover:opacity-90">
-          View
-        </button>
       </div>
     </div>
   );
@@ -106,6 +122,11 @@ export default function StudentProfileView({
   studentId: string;
 }) {
   const { data, isLoading, isError } = useStudentDetails(studentId);
+  const toggleState = useToggleStudentState();
+  const updateStudent = useUpdateStudent();
+  const [editing, setEditing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [toggleError, setToggleError] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -138,6 +159,26 @@ export default function StudentProfileView({
     : "Grade N/A";
   const age = student.age ? `Age ${student.age}` : "Age N/A";
   const phone = student.phoneNumber || "N/A";
+  const active = (student.state ?? "active").toLowerCase() === "active";
+
+  const handleToggle = () => {
+    setToggleError(null);
+    toggleState.mutate(
+      { id: student._id, state: active ? "inactive" : "active" },
+      { onError: (err) => setToggleError(describeError(err)) },
+    );
+  };
+
+  const handleCopyId = async () => {
+    if (!student.Id) return;
+    try {
+      await navigator.clipboard.writeText(student.Id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard can be unavailable (e.g. insecure context); ignore.
+    }
+  };
 
   return (
     <div className="mt-20">
@@ -168,14 +209,28 @@ export default function StudentProfileView({
                 <p className="mt-1 text-[18px] text-gray-500">{phone}</p>
 
                 <div className="mt-3 flex items-center gap-3">
-                  <button className="relative h-6 w-11 rounded-full bg-[#9C27D8] transition">
-                    <span className="absolute left-[22px] top-1 h-4 w-4 rounded-full bg-white shadow" />
-                  </button>
+                  <ToggleSwitch
+                    active={active}
+                    onChange={handleToggle}
+                    disabled={toggleState.isPending}
+                  />
+                  <span className="text-sm text-gray-600">
+                    {active ? "Active" : "Inactive"}
+                  </span>
 
-                  <button className="rounded-md bg-[#9C27D8] px-5 py-2 text-sm font-medium text-white">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="rounded-md bg-[#9C27D8] px-5 py-2 text-sm font-medium text-white transition hover:opacity-90"
+                  >
                     Edit
                   </button>
                 </div>
+                {toggleError && (
+                  <p role="alert" className="mt-2 text-sm text-[#e64540]">
+                    {toggleError}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -234,8 +289,14 @@ export default function StudentProfileView({
                 <p className="text-sm text-gray-500">{student.Id}</p>
               </div>
 
-              <button className="text-[#9C27D8]">
-                <Copy size={20} />
+              <button
+                type="button"
+                onClick={handleCopyId}
+                aria-label={copied ? "Copied" : "Copy student ID"}
+                title={copied ? "Copied" : "Copy student ID"}
+                className="text-[#9C27D8]"
+              >
+                {copied ? <Check size={20} /> : <Copy size={20} />}
               </button>
             </div>
           </div>
@@ -261,6 +322,29 @@ export default function StudentProfileView({
           </div>
         </div>
       </div>
+
+      {editing && (
+        <EditUserModal
+          title="Edit Student"
+          user={{
+            _id: student._id,
+            name: student.username ?? "",
+            Id: student.Id,
+            age: student.age,
+            gender: student.gender,
+            gradeLevel: student.gradeLevel,
+            phoneNumber: student.phoneNumber ?? "",
+            email: student.email ?? "",
+            state: active ? "active" : "inactive",
+            image: student.avatar?.url,
+          }}
+          isPending={updateStudent.isPending}
+          onSubmit={(payload) =>
+            updateStudent.mutateAsync({ id: student._id, payload })
+          }
+          onClose={() => setEditing(false)}
+        />
+      )}
     </div>
   );
 }

@@ -187,6 +187,9 @@ export function UserListView({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(0);
   const [deleteError, setDeleteError] = useState("");
+  // Users whose delete was refused (409) because records are linked to them.
+  const [linkedUsers, setLinkedUsers] = useState<UserRow[]>([]);
+  const [deactivating, setDeactivating] = useState(false);
   const [message, setMessage] = useState("");
   // Use the same searched rows for rendering and select-all.
   const filteredData = useMemo(
@@ -211,10 +214,24 @@ export function UserListView({
     Boolean(visibleUsers.length) &&
     visibleUsers.every((u) => selected.includes(u._id));
 
+  async function refreshLists() {
+    await queryClient.invalidateQueries({ queryKey: ["administrator"] });
+    await queryClient.invalidateQueries({ queryKey: ["parents"] });
+    await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    onRefetch();
+  }
+
+  function closeDeleteDialog() {
+    setDeleting([]);
+    setDeleteError("");
+    setLinkedUsers([]);
+  }
+
   async function confirmDelete() {
     setBusy(true);
     setDone(0);
     setDeleteError("");
+    setLinkedUsers([]);
     try {
       const outcome = await runSchoolBatch(
         deleting,
@@ -227,17 +244,64 @@ export function UserListView({
         `${outcome.succeeded.length} deleted. ${outcome.failed.length} failed.`,
       );
       setDeleting(outcome.failed.map((f) => f.item));
+      // 409 = the backend keeps accounts that have classes, attendance,
+      // messages etc. linked. Offer deactivation for those instead.
+      const linked = outcome.failed.filter((f) => f.status === 409);
+      setLinkedUsers(linked.map((f) => f.item));
       setDeleteError(
-        outcome.failed.map((f) => `${f.item.name}: ${f.error}`).join("\n"),
+        outcome.failed
+          .filter((f) => f.status !== 409)
+          .map((f) => `${f.item.name}: ${f.error}`)
+          .join("\n"),
       );
-      await queryClient.invalidateQueries({ queryKey: ["administrator"] });
-      await queryClient.invalidateQueries({ queryKey: ["parents"] });
-      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-      onRefetch();
+      await refreshLists();
     } finally {
       setBusy(false);
     }
   }
+
+  async function deactivateLinked() {
+    setDeactivating(true);
+    setDone(0);
+    try {
+      const outcome = await runSchoolBatch(
+        linkedUsers,
+        (u) => onUpdate(u._id, { state: "inactive" }),
+        setDone,
+      );
+      const handled = new Set(outcome.succeeded.map((u) => u._id));
+      setSelected((ids) => ids.filter((id) => !handled.has(id)));
+      setLinkedUsers(outcome.failed.map((f) => f.item));
+      const remaining = deleting.filter((u) => !handled.has(u._id));
+      setDeleting(remaining);
+      setMessage(
+        `${outcome.succeeded.length} deactivated.${
+          outcome.failed.length ? ` ${outcome.failed.length} failed.` : ""
+        }`,
+      );
+      if (outcome.failed.length)
+        setDeleteError((prev) =>
+          [
+            prev,
+            ...outcome.failed.map(
+              (f) => `${f.item.name}: could not deactivate — ${f.error}`,
+            ),
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        );
+      if (remaining.length === 0) closeDeleteDialog();
+      await refreshLists();
+    } finally {
+      setDeactivating(false);
+    }
+  }
+
+  const linkedNames = linkedUsers.map((u) => u.name);
+  const linkedLabel =
+    linkedNames.length <= 1
+      ? linkedNames[0]
+      : `${linkedNames.slice(0, -1).join(", ")} and ${linkedNames.at(-1)}`;
 
   /* Stats */
   const stats = useMemo(() => {
@@ -604,10 +668,7 @@ export function UserListView({
       <Dialog
         open={deleting.length > 0}
         onOpenChange={(open) => {
-          if (!open && !busy) {
-            setDeleting([]);
-            setDeleteError("");
-          }
+          if (!open && !busy && !deactivating) closeDeleteDialog();
         }}
       >
         <DialogContent showCloseButton={false} className="sm:max-w-[440px]">
@@ -632,6 +693,26 @@ export function UserListView({
               </li>
             ))}
           </ul>
+          {linkedUsers.length > 0 && (
+            <div
+              role="alert"
+              className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              <p>
+                {linkedLabel} {linkedUsers.length === 1 ? "has" : "have"}{" "}
+                classes/attendance/messages linked, so{" "}
+                {linkedUsers.length === 1
+                  ? "the account can't"
+                  : "these accounts can't"}{" "}
+                be deleted.
+              </p>
+              <p>
+                You can deactivate{" "}
+                {linkedUsers.length === 1 ? "it" : "them"} instead — the user
+                can no longer sign in and the records are kept.
+              </p>
+            </div>
+          )}
           {deleteError && (
             <p
               role="alert"
@@ -643,23 +724,33 @@ export function UserListView({
           <DialogFooter className="gap-3">
             <button
               type="button"
-              disabled={busy}
-              onClick={() => {
-                setDeleting([]);
-                setDeleteError("");
-              }}
+              disabled={busy || deactivating}
+              onClick={closeDeleteDialog}
               className="rounded-lg border px-5 py-2 disabled:opacity-50"
             >
-              No
+              {linkedUsers.length > 0 ? "Close" : "No"}
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={confirmDelete}
-              className="rounded-lg bg-[#e64540] px-5 py-2 font-semibold text-white disabled:opacity-50"
-            >
-              {busy ? `Deleting ${done}/${deleting.length}...` : "Yes"}
-            </button>
+            {linkedUsers.length > 0 ? (
+              <button
+                type="button"
+                disabled={busy || deactivating}
+                onClick={deactivateLinked}
+                className="rounded-lg bg-[#871dad] px-5 py-2 font-semibold text-white disabled:opacity-50"
+              >
+                {deactivating
+                  ? `Deactivating ${done}/${linkedUsers.length}...`
+                  : "Deactivate instead"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={confirmDelete}
+                className="rounded-lg bg-[#e64540] px-5 py-2 font-semibold text-white disabled:opacity-50"
+              >
+                {busy ? `Deleting ${done}/${deleting.length}...` : "Yes"}
+              </button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

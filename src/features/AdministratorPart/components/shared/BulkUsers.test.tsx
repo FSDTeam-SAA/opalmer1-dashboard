@@ -225,3 +225,84 @@ it.each(["student", "teacher", "parent"] as const)(
     );
   },
 );
+
+it("offers 'Deactivate instead' when delete is refused because records are linked", async () => {
+  jest.mocked(deleteSchoolUser).mockImplementation(async (_, id) => {
+    if (id === "1")
+      throw {
+        response: {
+          status: 409,
+          data: { message: "This account has linked records." },
+        },
+      };
+  });
+  const onUpdate = jest.fn().mockResolvedValue({});
+  const onRefetch = jest.fn();
+  wrapper(
+    <UserListView
+      config={{
+        type: "student",
+        title: "Users",
+        tableHeading: "All Users",
+        idColumnHeader: "ID",
+        badgeColumnHeader: "Grade",
+        searchPlaceholder: "Search users",
+        addButtonLabel: "Add User",
+        viewRoutePrefx: "/users",
+        emptyMessage: "No users",
+        errorMessage: "Failed",
+      }}
+      data={rows}
+      isLoading={false}
+      isError={false}
+      onRefetch={onRefetch}
+      isTogglePending={false}
+      onToggle={jest.fn()}
+      isUpdatePending={false}
+      onUpdate={onUpdate}
+      onAdd={jest.fn()}
+    />,
+  );
+  fireEvent.click(screen.getByLabelText("Select Alpha"));
+  fireEvent.click(screen.getByLabelText("Select Beta"));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Delete selected users" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent(
+    "Beta has classes/attendance/messages linked, so the account can't be deleted.",
+  );
+  expect(alert).toHaveTextContent(
+    "the user can no longer sign in and the records are kept",
+  );
+  expect(onUpdate).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Deactivate instead" }));
+  await waitFor(() =>
+    expect(onUpdate).toHaveBeenCalledWith("1", { state: "inactive" }),
+  );
+  expect(onUpdate).toHaveBeenCalledTimes(1);
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
+  expect(onRefetch).toHaveBeenCalled();
+  expect(deleteSchoolUser).toHaveBeenCalledTimes(2);
+});
+
+it("accepts a Google Sheets export with friendly headers and trailing empty rows", async () => {
+  jest.mocked(createSchoolUser).mockResolvedValue({});
+  wrapper(
+    <BulkUserUpload type="student" onClose={jest.fn()} onComplete={jest.fn()} />,
+  );
+  const file = new File([""], "users.csv", { type: "text/csv" });
+  Object.defineProperty(file, "text", {
+    value: async () =>
+      "\uFEFFStudent Name,Student ID,Password,Grade\r\nAlpha,1,secret,6th\r\n,,,\r\n,,,\r\n",
+  });
+  fireEvent.change(screen.getByLabelText("Choose CSV file"), {
+    target: { files: [file] },
+  });
+  await screen.findByText("Alpha");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByText(/1 users/)).toBeInTheDocument();
+});
