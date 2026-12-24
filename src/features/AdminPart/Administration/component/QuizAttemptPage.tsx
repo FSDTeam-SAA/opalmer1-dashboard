@@ -29,9 +29,9 @@ export default function QuizAttemptPage({
   if (isError || !data) {
     return (
       <div className="mt-32 flex flex-col items-center justify-center pt-10 text-center">
-        <PageHeader title="Quiz Results" />
+        <PageHeader title="Assessment Results" />
         <p className="text-[18px] font-medium text-[#e64540]">
-          Failed to load quiz results
+          Failed to load assessment results
         </p>
         <p className="mt-2 text-[14px] text-[#666]">Please try again later.</p>
       </div>
