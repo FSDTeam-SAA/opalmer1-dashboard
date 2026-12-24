@@ -102,9 +102,9 @@ export default function GuardianInvitationModal({
               </p>
             </div>
             <p className="text-sm text-gray-600">
-              The email includes this code and instructions to link the child in
-              the parent app. Only a parent account using this email can redeem
-              it.
+              The email includes the Student ID, this code and instructions to
+              link the child in the AchieverPlus Parent Section. Only a parent
+              account using this email can redeem it.
             </p>
             <button
               type="button"

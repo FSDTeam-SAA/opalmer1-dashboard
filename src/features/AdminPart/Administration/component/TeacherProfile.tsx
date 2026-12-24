@@ -341,7 +341,7 @@ export default function TeacherProfile({
       {/* ── Quizzes Section ── */}
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-[30px] font-semibold text-[#333]">Quizzes</h2>
+          <h2 className="text-[30px] font-semibold text-[#333]">Assessments</h2>
           <Link
             href={`${prefix}/teachers/${teacherId}/quizzes`}
             className="cursor-pointer text-[20px] text-[#871dad] underline hover:text-[#751a99] transition-colors"

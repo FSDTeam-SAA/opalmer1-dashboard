@@ -69,7 +69,7 @@ export default function AttendedStudentsGrid({
       ) : students.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <p className="text-[18px] font-medium text-[#666]">
-            No students attended this quiz
+            No students attended this assessment
           </p>
         </div>
       ) : (
