@@ -3,8 +3,7 @@
  *
  * Backend sources:
  *   - GET  /users/administrators  → user.controller.ts:getAllAdministrators
- *   - POST /users/register        → user.controller.ts:registerUser
- *                                   (used with role="administrator" to create admin)
+ *   - POST /users/administrators  → creates an administrator (Admin only)
  *   - PUT  /users/:id             → user.controller.ts:updateUser
  */
 
@@ -50,7 +49,7 @@ export type AdministratorResponse = {
 };
 
 /**
- * Payload for creating a new administrator via POST /users/register.
+ * Payload for creating a new administrator via POST /users/administrators.
  * The backend expects multipart/form-data when an avatar file is included.
  */
 export type CreateAdministratorPayload = {

@@ -45,7 +45,7 @@ export function useAdministrators() {
 /**
  * useCreateAdministrator
  * Mutation hook for creating a new administrator.
- * Endpoint: POST /users/register (multipart/form-data)
+ * Endpoint: POST /users/administrators (multipart/form-data)
  */
 export function useCreateAdministrator() {
   const queryClient = useQueryClient();

@@ -15,6 +15,8 @@ import {
   ClipboardList,
   MessageSquare,
   Megaphone,
+  Lightbulb,
+  Eye,
 } from "lucide-react";
 import {
   Dialog,
@@ -48,6 +50,12 @@ const menuItems = [
   },
   { label: "Messages", href: "/admin/chat", icon: MessageSquare },
   { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
+  {
+    label: "Learning Tips & Homework Help",
+    href: "/admin/learning-tips",
+    icon: Lightbulb,
+  },
+  { label: "Chat Monitoring", href: "/admin/chat-monitor", icon: Eye },
 ];
 
 export default function Sidebar({

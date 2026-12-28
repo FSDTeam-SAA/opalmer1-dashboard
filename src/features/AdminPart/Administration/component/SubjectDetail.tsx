@@ -12,9 +12,9 @@ import { AnalysisData } from "../types/analysis.types";
 
 /* ───── Class Info Items ───── */
 const classInfoItems = [
-  "Home Work",
+  "Assignments and Homework",
   "Attendance",
-  "Lessons",
+  "Daily Lessons",
   "Behavior Record",
   "Academic Notes",
   "Grading Progress",
@@ -266,9 +266,9 @@ export default function SubjectDetail({
           {classInfoItems.map((item) => {
             const itemSlug = item.replace(/\s+/g, "-").toLowerCase();
             const hrefMap: Record<string, string> = {
-              "Home Work": `${root}/homework`,
+              "Assignments and Homework": `${root}/homework`,
               Attendance: `${root}/attendance`,
-              Lessons: `${root}/lessons`,
+              "Daily Lessons": `${root}/lessons`,
               "Behavior Record": `${root}/behavior-record`,
               "Academic Notes": `${root}/academic-notes`,
               "Grading Progress": `${root}/grading-progress`,

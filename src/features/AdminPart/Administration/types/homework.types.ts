@@ -4,10 +4,15 @@ export type HomeworkFile = {
   _id: string;
 };
 
+/** One collection holds both; rows without `kind` are assignments. */
+export type HomeworkKind = "assignment" | "homework";
+
 export type HomeworkData = {
   _id: string;
   classId: string;
   userId: string;
+  kind?: HomeworkKind;
+  assignedDate?: string;
   title: string;
   description?: string;
   file: HomeworkFile[];

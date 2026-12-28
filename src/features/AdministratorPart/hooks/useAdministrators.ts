@@ -1,14 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  createAdministrator,
   fetchAdministrators,
   setAdministratorState,
   updateAdministrator,
 } from "../api/administrators.api";
-import type {
-  CreateAdministratorPayload,
-  UpdateAdministratorPayload,
-} from "../types/administrators.types";
+import type { UpdateAdministratorPayload } from "../types/administrators.types";
 
 export const administratorsKeys = {
   all: ["administrator", "administrators"] as const,
@@ -20,18 +16,6 @@ export function useAdministrators() {
     queryKey: administratorsKeys.all,
     queryFn: fetchAdministrators,
     staleTime: 30_000,
-  });
-}
-
-/** POST /users/register (multipart) */
-export function useCreateAdministrator() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: CreateAdministratorPayload) =>
-      createAdministrator(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: administratorsKeys.all });
-    },
   });
 }
 

@@ -50,7 +50,7 @@ Conventions:
 | UI                        | Hook                          | Endpoint                                               |
 | ------------------------- | ----------------------------- | ------------------------------------------------------ |
 | Admin cards               | `useAdministrators`           | `GET /users/administrators`                            |
-| Create admin              | `useCreateAdministrator`      | `POST /users/register` (multipart, role=administrator) |
+| Create admin              | `useCreateAdministrator`      | `POST /users/administrators` (multipart, role=administrator) |
 | Edit admin profile        | `useUpdateAdministrator`      | `PUT /users/:id`                                       |
 | Toggle active state       | `useToggleAdministratorState` | `PUT /users/:id` with `{ state }`                      |
 | Teachers list (slug view) | `useTeachers`                 | `GET /users/my-teachers`                               |

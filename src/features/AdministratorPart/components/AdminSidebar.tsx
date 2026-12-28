@@ -16,6 +16,8 @@ import {
   ShieldUser,
   MessageCircle,
   ClipboardList,
+  Lightbulb,
+  Eye,
 } from "lucide-react";
 import {
   Dialog,
@@ -41,6 +43,12 @@ const menuItems = [
     href: "/administrator/parents",
     icon: ShieldUser,
   },
+  {
+    label: "Learning Tips & Homework Help",
+    href: "/administrator/learning-tips",
+    icon: Lightbulb,
+  },
+  { label: "Chat Monitoring", href: "/administrator/chat-monitor", icon: Eye },
   // {
   //   label: "Administration",
   //   href: "/administrator/administration",

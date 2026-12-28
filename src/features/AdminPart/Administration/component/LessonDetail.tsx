@@ -5,6 +5,7 @@ import PageHeader from "@/components/sheard/PageHeader";
 import { useLessonDetails } from "../hooks/useLessons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import { lessonDisplayDate, lessonDisplaySummary } from "../types/lesson.types";
 
 export default function LessonDetail({
   slug: _slug,
@@ -22,7 +23,7 @@ export default function LessonDetail({
   if (isLoading) {
     return (
       <div className="space-y-8 pt-10 mt-32">
-        <PageHeader title="Lessons Overview" />
+        <PageHeader title="Daily Lesson" />
         <Skeleton className="h-[40px] w-[200px]" />
         <Skeleton className="h-[100px] w-full rounded-[10px]" />
         <Skeleton className="h-[40px] w-[200px]" />
@@ -34,7 +35,7 @@ export default function LessonDetail({
   if (isError || !lesson) {
     return (
       <div className="space-y-8 pt-10 mt-32">
-        <PageHeader title="Lessons Overview" />
+        <PageHeader title="Daily Lesson" />
         <div className="rounded-[20px] bg-white p-10 text-center shadow-[0px_0px_20px_0px_rgba(0,0,0,0.08)]">
           <p className="text-[18px] font-medium text-[#e64540]">
             Failed to load lesson details
@@ -44,15 +45,15 @@ export default function LessonDetail({
     );
   }
 
-  const dateStr = lesson.created_at
-    ? format(new Date(lesson.created_at), "dd/MM/yyyy")
-    : "N/A";
+  const rawDate = lessonDisplayDate(lesson);
+  const dateStr = rawDate ? format(new Date(rawDate), "MM/dd/yyyy") : "N/A";
+  const summary = lessonDisplaySummary(lesson);
 
   const fileName = lesson.document?.url.split("/").pop() || "Lesson Attachment";
 
   return (
     <div className="space-y-8 pt-10 mt-32">
-      <PageHeader title="Lessons Overview" />
+      <PageHeader title="Daily Lesson" />
       {/* Topic */}
       <div>
         <h2 className="text-[30px] font-semibold text-[#333]">Topic</h2>
@@ -82,23 +83,34 @@ export default function LessonDetail({
         )}
       </div>
 
-      {/* Description */}
-      <div>
-        <h2 className="text-[30px] font-semibold text-[#333]">Description</h2>
-        <div className="mt-3">
-          <p className="text-[20px] font-medium text-[#333]">Objective:</p>
-          <p className="text-[20px] font-light text-[#666]">
-            {lesson.objective}
+      {/* Daily Lesson details */}
+      <div className="space-y-6">
+        {lesson.standard && (
+          <div>
+            <p className="text-[20px] font-medium text-[#333]">Learning standard:</p>
+            <p className="text-[20px] font-light text-[#666]">{lesson.standard}</p>
+          </div>
+        )}
+        {lesson.objective && (
+          <div>
+            <p className="text-[20px] font-medium text-[#333]">Learning objective:</p>
+            <p className="text-[20px] font-light text-[#666]">{lesson.objective}</p>
+          </div>
+        )}
+        {summary && (
+          <div>
+            <p className="text-[20px] font-medium text-[#333]">Lesson summary:</p>
+            {/* Plain text on purpose: teacher input must never be rendered as HTML. */}
+            <p className="mt-2 whitespace-pre-wrap text-[20px] font-light text-[#666]">
+              {summary}
+            </p>
+          </div>
+        )}
+        {!lesson.standard && !lesson.objective && !summary && (
+          <p className="text-[18px] font-light text-[#666]">
+            No details have been added to this lesson yet.
           </p>
-        </div>
-
-        <div className="mt-6">
-          <p className="text-[20px] font-medium text-[#333]">Note:</p>
-          <div
-            className="mt-2 text-[20px] font-light text-[#666] whitespace-pre-wrap"
-            dangerouslySetInnerHTML={{ __html: lesson.note }}
-          />
-        </div>
+        )}
       </div>
     </div>
   );
