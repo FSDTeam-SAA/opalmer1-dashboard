@@ -47,6 +47,8 @@ export type MonitorMessage = {
   } | null;
   senderId?: string | null;
   message: string;
+  /** What the sender typed before the app translated it. */
+  originalText?: string;
   file: MonitorFile[];
   isEdited: boolean;
   editHistory: { message: string; editedAt: string | null }[];

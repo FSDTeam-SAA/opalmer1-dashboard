@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { BROWSER_SESSION_COOKIE } from "@/lib/remember-login";
 
 const PUBLIC_PATHS = ["/login", "/api/auth"];
 const ALLOWED_ROLES = new Set(["admin", "administrator"]);
@@ -46,6 +47,14 @@ export async function proxy(request: NextRequest) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // Signed in without "Remember me" and the browser has been closed since.
+  // Sessions from before this option have no flag and are left alone.
+  if (token.remember === false && !request.cookies.has(BROWSER_SESSION_COOKIE)) {
+    const loginUrl = new URL("/login", request.url);
+    if (token.role === "administrator") loginUrl.searchParams.set("role", "administrator");
+    return clearSessionAndRedirect(loginUrl);
   }
 
   const role = (token.role as string) ?? "";

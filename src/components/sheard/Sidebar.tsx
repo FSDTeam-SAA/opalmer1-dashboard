@@ -17,6 +17,9 @@ import {
   Megaphone,
   Lightbulb,
   Eye,
+  Presentation,
+  Library,
+  DatabaseZap,
 } from "lucide-react";
 import {
   Dialog,
@@ -43,6 +46,7 @@ const menuItems = [
     href: "/admin/school",
     icon: Building2,
   },
+  { label: "Classes", href: "/admin/classes", icon: Presentation },
   {
     label: "Teacher Behavior",
     href: "/admin/teacher-behavior",
@@ -55,7 +59,13 @@ const menuItems = [
     href: "/admin/learning-tips",
     icon: Lightbulb,
   },
+  { label: "Resource Library", href: "/admin/library", icon: Library },
   { label: "Chat Monitoring", href: "/admin/chat-monitor", icon: Eye },
+  {
+    label: "Data Management",
+    href: "/admin/data-management",
+    icon: DatabaseZap,
+  },
 ];
 
 export default function Sidebar({

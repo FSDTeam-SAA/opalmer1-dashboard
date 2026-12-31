@@ -86,6 +86,11 @@ function MessageItem({ message }: { message: MonitorMessage }) {
       ) : (
         !message.file.length && <p className="mt-2 text-sm italic text-gray-400">(no text)</p>
       )}
+      {message.originalText && message.originalText !== message.message && (
+        <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-2 text-sm text-gray-600">
+          Written by the sender as: {message.originalText}
+        </p>
+      )}
       {message.file.length > 0 && (
         <ul className="mt-2 space-y-1">
           {message.file.map((file, index) => {

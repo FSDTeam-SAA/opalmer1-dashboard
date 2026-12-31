@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { signIn, signOut, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { markBrowserSession, rememberedId, saveRememberedId } from "@/lib/remember-login";
 
 const ROLE_FORBIDDEN_MESSAGE =
   "This dashboard is for admins and administrators only. Your account doesn't have access.";
@@ -14,9 +15,11 @@ export default function Login() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isAdministrator = searchParams.get("role") === "administrator";
+  const loginRole = isAdministrator ? "administrator" : "admin";
   const roleLabel = isAdministrator ? "Administrator" : "Admin";
   const [adminId, setAdminId] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [challenge, setChallenge] = useState("");
   const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +34,14 @@ export default function Login() {
     }
   }, [searchParams]);
 
+  // Each login page (Admin, Administrator) remembers its own ID. Only the ID
+  // is stored; the browser's password manager keeps passwords.
+  useEffect(() => {
+    const saved = rememberedId(loginRole);
+    setAdminId(saved);
+    setRemember(Boolean(saved));
+  }, [loginRole]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -42,6 +53,7 @@ export default function Login() {
         password,
         challenge,
         otp,
+        remember: String(remember),
         redirect: false,
       });
 
@@ -57,6 +69,10 @@ export default function Login() {
 
       const session = await getSession();
       const role = session?.user?.role;
+      if (role === "admin" || role === "administrator") {
+        saveRememberedId(loginRole, remember ? adminId.trim() : null);
+        markBrowserSession();
+      }
 
       if (role === "admin") {
         router.push("/admin/dashboard");
@@ -167,7 +183,7 @@ export default function Login() {
           </div>
 
           {/* Password field */}
-          <div className="mb-7 sm:mb-8">
+          <div className="mb-4">
             <label
               htmlFor="login-password"
               className="block text-[#333] text-[15px] sm:text-[17px] lg:text-[18px] font-semibold capitalize mb-2"
@@ -194,6 +210,24 @@ export default function Login() {
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
+          </div>
+
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 accent-[#871dad]"
+              />
+              Remember me
+            </label>
+            <Link
+              href={`/login/forgot-password${isAdministrator ? "?role=administrator" : ""}`}
+              className="font-semibold text-[#871dad] underline"
+            >
+              Forgot password?
+            </Link>
           </div>
 
           {challenge && (

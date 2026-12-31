@@ -18,6 +18,8 @@ import {
   ClipboardList,
   Lightbulb,
   Eye,
+  Presentation,
+  Library,
 } from "lucide-react";
 import {
   Dialog,
@@ -32,6 +34,7 @@ const menuItems = [
   { label: "Dashboard", href: "/administrator/dashboard", icon: Home },
   { label: "Students", href: "/administrator/students", icon: GraduationCap },
   { label: "Teachers", href: "/administrator/teachers", icon: Users },
+  { label: "Classes", href: "/administrator/classes", icon: Presentation },
   {
     label: "Teacher Behavior",
     href: "/administrator/teacher-behavior",
@@ -48,6 +51,7 @@ const menuItems = [
     href: "/administrator/learning-tips",
     icon: Lightbulb,
   },
+  { label: "Resource Library", href: "/administrator/library", icon: Library },
   { label: "Chat Monitoring", href: "/administrator/chat-monitor", icon: Eye },
   // {
   //   label: "Administration",

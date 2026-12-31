@@ -25,6 +25,7 @@ declare module "next-auth" {
     role: string;
     state: string;
     token: string;
+    remember?: boolean;
   }
 }
 
@@ -37,6 +38,7 @@ declare module "next-auth/jwt" {
     role: string;
     state: string;
     accessToken: string;
+    remember?: boolean;
   }
 }
 
@@ -49,6 +51,7 @@ const handler = NextAuth({
         password: { label: "Password", type: "password" },
         challenge: { label: "Challenge", type: "text" },
         otp: { label: "Verification code", type: "text" },
+        remember: { label: "Remember me", type: "text" },
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async authorize(credentials): Promise<any> {
@@ -61,6 +64,7 @@ const handler = NextAuth({
 
         try {
           const verifying = Boolean(credentials?.challenge);
+          const remember = credentials?.remember === "true";
           const res = await fetch(
             `${baseUrl}/users/${verifying ? "verify-otp" : "login"}`,
             {
@@ -73,8 +77,8 @@ const handler = NextAuth({
               },
               body: JSON.stringify(
                 verifying
-                  ? { otp: credentials?.otp }
-                  : { Id: credentials?.Id, password: credentials?.password },
+                  ? { otp: credentials?.otp, remember }
+                  : { Id: credentials?.Id, password: credentials?.password, remember },
               ),
             },
           );
@@ -102,6 +106,7 @@ const handler = NextAuth({
             role: user.role,
             state: user.state,
             token: token,
+            remember,
           };
         } catch (error) {
           if (error instanceof Error) {
@@ -129,6 +134,7 @@ const handler = NextAuth({
           role: user.role,
           state: user.state,
           accessToken: user.token,
+          remember: user.remember === true,
         };
       }
 

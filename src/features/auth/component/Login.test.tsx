@@ -62,3 +62,39 @@ it("shows Administrator ID in administrator mode and signs into its dashboard", 
     }),
   );
 });
+
+describe("remember me", () => {
+  const submit = async (tick: boolean) => {
+    jest.mocked(signIn).mockResolvedValue({ ok: true, status: 200, error: null, url: null });
+    jest.mocked(getSession).mockResolvedValue({ user: { role: "admin" } } as Awaited<ReturnType<typeof getSession>>);
+    const view = render(<Login />);
+    fireEvent.change(screen.getByLabelText("Admin ID"), { target: { value: "BOSS" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret" } });
+    const box = screen.getByLabelText("Remember me") as HTMLInputElement;
+    if (box.checked !== tick) fireEvent.click(box);
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    view.unmount();
+  };
+  beforeEach(() => localStorage.clear());
+
+  it("fills in the ID next time, never the password, and only for that role", async () => {
+    await submit(true);
+    expect(signIn).toHaveBeenCalledWith("credentials", expect.objectContaining({ remember: "true" }));
+    expect(JSON.stringify({ ...localStorage })).not.toContain("secret");
+    const view = render(<Login />);
+    expect(screen.getByLabelText("Admin ID")).toHaveValue("BOSS");
+    expect(screen.getByLabelText("Remember me")).toBeChecked();
+    view.unmount();
+    query = new URLSearchParams("role=administrator");
+    render(<Login />);
+    expect(screen.getByLabelText("Administrator ID")).toHaveValue("");
+  });
+
+  it("forgets the ID when the box is not ticked", async () => {
+    await submit(true);
+    await submit(false);
+    render(<Login />);
+    expect(screen.getByLabelText("Admin ID")).toHaveValue("");
+  });
+});
