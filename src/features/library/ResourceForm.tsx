@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { field, outline, primary } from "@/features/platform/ConfirmDelete";
 import { errorText } from "@/features/platform/api";
 import {
-  AUDIENCE, EXEMPLAR_KINDS, EXEMPLAR_LEVELS, FRAMEWORKS, GRADES, LIBRARY_FILE_ACCEPT, libraryApi, questionsToText, STATUS, subjectsFor, TYPES, VISIBILITY,
+  AUDIENCE, EXEMPLAR_KINDS, EXEMPLAR_LEVELS, FRAMEWORKS, GRADES, LANGUAGE_LEVELS, LIBRARY_FILE_ACCEPT, libraryApi, questionsToText, STATUS, subjectsFor, SUPPORT_ITEMS, SUPPORTS, TYPES, VISIBILITY,
   type Language, type LibraryResource,
 } from "./api";
 
@@ -36,6 +36,21 @@ export default function ResourceForm({ resource, languages, isAdmin, onClose, on
   const [studentWork, setStudentWork] = useState(resource?.exemplarKind === "student");
   const [grades, setGrades] = useState<string[]>(resource?.grades ?? []);
   const [audience, setAudience] = useState<string[]>(resource?.audience ?? AUDIENCE);
+  const [supports, setSupports] = useState<string[]>(resource?.supports ?? []);
+  const [supportItems, setSupportItems] = useState<string[]>(resource?.supportItems ?? []);
+  const [levels, setLevels] = useState<string[]>(resource?.languageLevels ?? []);
+  const chooseSupport = (section: string) => {
+    const next = toggle(supports, section);
+    // Supports are written for staff, so that is where a new one starts.
+    if (!resource && !supports.length) setAudience(["teacher"]);
+    if (!resource && !next.length) setAudience(AUDIENCE);
+    setSupports(next);
+    setSupportItems(supportItems.filter((item) => next.some((key) => item in SUPPORT_ITEMS[key as keyof typeof SUPPORTS])));
+    if (!next.includes("eb")) setLevels([]);
+  };
+  const checks = (legend: string, options: Record<string, string>, chosen: string[], change: (key: string) => void) => (
+    <fieldset className="sm:col-span-2"><legend className="text-sm font-medium">{legend}</legend><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">{Object.entries(options).map(([key, name]) => <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={chosen.includes(key)} onChange={() => change(key)} />{name}</label>)}</div></fieldset>
+  );
   const [featured, setFeatured] = useState(resource?.featured ?? false);
   const [removeFiles, setRemoveFiles] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -61,6 +76,9 @@ export default function ResourceForm({ resource, languages, isAdmin, onClose, on
     body.append("links", JSON.stringify(links.split(/\s+/).filter(Boolean).map((url) => ({ url, title: titles.get(url) ?? "" }))));
     body.append("grades", JSON.stringify(grades));
     body.append("audience", JSON.stringify(audience));
+    body.append("supports", JSON.stringify(supports));
+    body.append("supportItems", JSON.stringify(supportItems));
+    body.append("languageLevels", JSON.stringify(levels));
     body.append("rightsConfirmed", String(rights));
     if (isAdmin) { body.append("status", status); body.append("featured", String(featured)); }
     if (removeFiles.length) body.append("removeFiles", JSON.stringify(removeFiles));
@@ -102,6 +120,10 @@ export default function ResourceForm({ resource, languages, isAdmin, onClose, on
           </div>
           <label className={label}>Language<select className={`${field} mt-1`} value={form.language} onChange={set("language")}>{languages.length ? languages.map((item) => <option key={item.code} value={item.code}>{item.name}</option>) : <option value={form.language}>{form.language}</option>}</select></label>
           <fieldset><legend className="text-sm font-medium">Who can see it</legend><div className="mt-2 flex flex-wrap gap-4 text-sm">{AUDIENCE.map((item) => <label key={item} className="flex items-center gap-2 capitalize"><input type="checkbox" checked={audience.includes(item)} onChange={() => setAudience(toggle(audience, item))} />{item}s</label>)}</div></fieldset>
+          {checks("Student Support & Differentiation", SUPPORTS, supports, chooseSupport)}
+          {(Object.keys(SUPPORTS) as (keyof typeof SUPPORTS)[]).filter((key) => supports.includes(key)).map((key) => <div key={key} className="sm:col-span-2">{checks(SUPPORTS[key], SUPPORT_ITEMS[key], supportItems, (item) => setSupportItems(toggle(supportItems, item)))}</div>)}
+          {supports.includes("eb") && checks("English language proficiency (none means every level)", LANGUAGE_LEVELS, levels, (item) => setLevels(toggle(levels, item)))}
+          {supports.length > 0 && <p className="text-xs text-gray-500 sm:col-span-2">Never include a student&apos;s name, plan (IEP) or records.</p>}
           <label className={`${label} sm:col-span-2`}>Description<textarea className={`${field} mt-1`} rows={2} value={form.description} onChange={set("description")} maxLength={2000} /></label>
           <label className={`${label} sm:col-span-2`}>YouTube or website links, one per line<textarea className={`${field} mt-1`} rows={2} value={form.links} onChange={set("links")} placeholder="https://www.youtube.com/watch?v=…" /></label>
           <div className="sm:col-span-2">

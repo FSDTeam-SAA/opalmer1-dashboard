@@ -12,9 +12,9 @@ import { errorText } from "@/features/platform/api";
 import ImportDialog from "./ImportDialog";
 import ResourceForm from "./ResourceForm";
 import StandardsDialog from "./StandardsDialog";
-import { EXEMPLAR_KINDS, FRAMEWORKS, GRADES, libraryApi, STATUS, SUBJECTS, TYPES, VISIBILITY, type LibraryFilters, type LibraryResource } from "./api";
+import { EXEMPLAR_KINDS, FRAMEWORKS, GRADES, libraryApi, STATUS, SUBJECTS, SUPPORTS, TYPES, VISIBILITY, type LibraryFilters, type LibraryResource } from "./api";
 
-const EMPTY: LibraryFilters = { q: "", subject: "", grade: "", type: "", status: "", linkStatus: "", language: "", framework: "", exemplarKind: "" };
+const EMPTY: LibraryFilters = { q: "", subject: "", grade: "", type: "", status: "", linkStatus: "", language: "", framework: "", exemplarKind: "", supports: "" };
 type Action = { ids: string[]; kind: "delete" | "reject" };
 
 export default function LibraryPage() {
@@ -76,6 +76,7 @@ export default function LibraryPage() {
         {pick("type", "Type", Object.entries(TYPES))}
         {pick("framework", "Framework", Object.entries(FRAMEWORKS))}
         {pick("exemplarKind", "Exemplar type", Object.entries(EXEMPLAR_KINDS))}
+        {pick("supports", "Student support", Object.entries(SUPPORTS))}
         {pick("language", "Language", (languages.data ?? []).map((item) => [item.code, item.name]))}
         {pick("status", "Status", Object.entries(STATUS))}
         {isAdmin && pick("linkStatus", "Links", [["broken", "Broken"], ["unknown", "Could not check"], ["unchecked", "Not checked"], ["ok", "Working"]])}
@@ -102,7 +103,7 @@ export default function LibraryPage() {
               {isAdmin && <input type="checkbox" className="mt-1" aria-label={`Select ${row.title}`} checked={selected.includes(row._id)} onChange={() => setSelected(selected.includes(row._id) ? selected.filter((id) => id !== row._id) : [...selected, row._id])} />}
               <div className="min-w-0 flex-1 break-words">
                 <p className="flex items-center gap-1 font-semibold">{row.featured && <Star size={14} className="shrink-0 text-amber-500" aria-label="Featured" />}{row.title}</p>
-                <p className="text-gray-600">{SUBJECTS[row.subject]} · {row.exemplarKind ? EXEMPLAR_KINDS[row.exemplarKind] : TYPES[row.type]} · Grades {row.grades.join(", ")} · {languageName(row.language)}{row.topic ? ` · ${row.topic}` : ""}{row.standard ? ` · ${row.framework ? `${FRAMEWORKS[row.framework]} ` : ""}${row.standard}` : ""}{row.visibility && row.visibility !== "everyone" ? ` · ${VISIBILITY[row.visibility]}` : ""}</p>
+                <p className="text-gray-600">{SUBJECTS[row.subject]} · {row.exemplarKind ? EXEMPLAR_KINDS[row.exemplarKind] : TYPES[row.type]} · Grades {row.grades.join(", ")} · {languageName(row.language)}{row.topic ? ` · ${row.topic}` : ""}{row.supports?.length ? ` · ${row.supports.map((item) => SUPPORTS[item]).join(", ")}` : ""}{row.standard ? ` · ${row.framework ? `${FRAMEWORKS[row.framework]} ` : ""}${row.standard}` : ""}{row.visibility && row.visibility !== "everyone" ? ` · ${VISIBILITY[row.visibility]}` : ""}</p>
                 {row.reviewNote && <p className="text-amber-700">Note: {row.reviewNote}</p>}
                 {row.linkProblems?.map((problem) => <p key={problem} className="text-red-600">{problem}</p>)}
               </div>

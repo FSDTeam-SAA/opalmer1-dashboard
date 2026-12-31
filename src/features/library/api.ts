@@ -6,7 +6,7 @@ export const SUBJECTS = { math: "Math", science: "Science", social_studies: "Soc
 export const TYPES = {
   video: "Video", worksheet: "Worksheet", passage: "Reading passage", tutorial: "Tutorial", activity: "Interactive activity",
   game: "Game", practice: "Practice", assessment: "Practice assessment", guide: "Parent guide", exemplar: "Exemplar", link: "Website",
-  lesson_plan: "Lesson plan", rubric: "Rubric", anchor_chart: "Anchor chart", presentation: "Presentation",
+  lesson_plan: "Lesson plan", rubric: "Rubric", anchor_chart: "Anchor chart", presentation: "Presentation", strategy: "Teaching strategy",
 } as const;
 export const FRAMEWORKS = { teks: "TEKS", ccss: "CCSS", ngss: "NGSS", c3: "C3" } as const;
 const FRAMEWORK_SUBJECTS: Record<string, string[]> = { ccss: ["math", "ela"], ngss: ["science"], c3: ["social_studies"] };
@@ -15,6 +15,15 @@ export const EXEMPLAR_KINDS = {
   teacher: "Teacher Exemplar", step_by_step: "Step-by-Step", annotated: "Annotated Exemplar", video: "Video Exemplar", student: "Student Exemplar", error_analysis: "Error Analysis",
 } as const;
 export const EXEMPLAR_LEVELS = { below: "Below expectations", approaching: "Approaching expectations", meets: "Meets expectations", exceeds: "Exceeds expectations" } as const;
+/** "Student Support & Differentiation": the four sections and what each one holds. */
+export const SUPPORTS = { eb: "EB Supports", sped: "SPED Supports", differentiation: "Differentiation", intervention: "Progress & Intervention" } as const;
+export const SUPPORT_ITEMS: Record<keyof typeof SUPPORTS, Record<string, string>> = {
+  eb: { vocabulary: "Academic vocabulary", sentence_stems: "Sentence stems", bilingual: "Bilingual resources", proficiency_scaffolds: "Language proficiency scaffolds", oral_language: "Oral language activities" },
+  sped: { accommodations: "Accommodations", modifications: "Modifications", specially_designed_instruction: "Specially designed instruction", iep_goals: "IEP goals", assistive_technology: "Assistive technology" },
+  differentiation: { scaffolding: "Scaffolding", flexible_grouping: "Flexible grouping", multiple_approaches: "Multiple instructional approaches", universal_design: "Universal Design for Learning", accessible_assignments: "Accessible assignments" },
+  intervention: { progress_monitoring: "Progress monitoring", intervention_resources: "Intervention resources", performance_tracking: "Student performance tracking", instructional_adjustments: "Instructional adjustments" },
+};
+export const LANGUAGE_LEVELS = { pre_production: "Pre-production", beginning: "Beginning", intermediate: "Intermediate", high_intermediate: "High intermediate", advanced: "Advanced" } as const;
 export const VISIBILITY = { everyone: "Everyone", school: "The author's school only", private: "Only the author" } as const;
 export const LIBRARY_FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.ppt,.pptx";
 export const GRADES = ["PK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
@@ -27,10 +36,11 @@ export type LibraryResource = {
   type: keyof typeof TYPES; language: string; audience: string[]; links: ResourceLink[]; files: ResourceFile[]; body?: string;
   questions?: LibraryQuestion[]; exemplar?: string; provider: string; license: string; featured: boolean; status: keyof typeof STATUS;
   framework?: keyof typeof FRAMEWORKS | ""; objective?: string; exemplarKind?: keyof typeof EXEMPLAR_KINDS | ""; exemplarLevel?: string;
+  supports?: (keyof typeof SUPPORTS)[]; supportItems?: string[]; languageLevels?: string[];
   visibility?: keyof typeof VISIBILITY; relatedTo?: string | null;
   reviewNote?: string; mine?: boolean; linkStatus?: "unchecked" | "ok" | "broken" | "unknown"; linkProblems?: string[];
 };
-export type LibraryFilters = { q: string; subject: string; grade: string; type: string; status: string; linkStatus: string; language: string; framework: string; exemplarKind: string };
+export type LibraryFilters = { q: string; subject: string; grade: string; type: string; status: string; linkStatus: string; language: string; framework: string; exemplarKind: string; supports: string };
 export type Standard = { framework: string; subject: string; code: string; topic: string; objective: string; verified: boolean };
 export type StandardsResult = {
   committed: boolean; total: number; ready: number; created: number; updated: number; failed: number; errors: { row: number; title: string; error: string }[];

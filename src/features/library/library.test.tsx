@@ -102,3 +102,24 @@ it("checks a standards file before saving it", async () => {
   fireEvent.click(screen.getByText("Remove all TEKS"));
   expect(await screen.findByText("2 standards removed")).toBeInTheDocument();
 });
+
+it("marks a support for EB and SPED and keeps it for staff", async () => {
+  show();
+  await screen.findByText("Fractions video");
+  fireEvent.click(screen.getByText("Add resource"));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("Title"), { target: { value: "Stems" } });
+  fireEvent.click(dialog.getByLabelText("3"));
+  fireEvent.click(dialog.getByLabelText("EB Supports"));
+  fireEvent.click(dialog.getByLabelText("SPED Supports"));
+  fireEvent.click(dialog.getByLabelText("Sentence stems"));
+  fireEvent.click(dialog.getByLabelText("IEP goals"));
+  fireEvent.click(dialog.getByLabelText("Beginning"));
+  fireEvent.click(dialog.getByLabelText("SPED Supports"));
+  expect(dialog.queryByLabelText("IEP goals")).not.toBeInTheDocument();
+  fireEvent.click(dialog.getByLabelText(/We may share this/));
+  fireEvent.click(dialog.getByRole("button", { name: "Save resource" }));
+  await waitFor(() => expect(post).toHaveBeenCalledWith("/library", expect.any(FormData)));
+  const body = post.mock.calls[0][1] as FormData;
+  expect(["supports", "supportItems", "languageLevels", "audience"].map((key) => JSON.parse(String(body.get(key))))).toEqual([["eb"], ["sentence_stems"], ["beginning"], ["teacher"]]);
+});
